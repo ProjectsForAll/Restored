@@ -20,8 +20,9 @@ public final class CompactorAugmentListener implements Listener {
 
     public CompactorAugmentListener() {
         Restored.getInstance().registerListener(this);
-        // Compaction only moves items within network storage; linked chests that this thread
-        // does not own are read from their cache, so the global region is enough.
+        // Runs on the global region. Linked chests are only read or changed when this thread
+        // owns them (LinkedChestStorage checks), so on Folia compaction covers virtual
+        // storage and skips linked chests.
         PlatformScheduler.runGlobalTimer(
                 () -> {
                     for (Network network : NetworkManager.getNetworks()) {

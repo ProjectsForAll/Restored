@@ -5,6 +5,7 @@ import host.plas.bou.gui.GuiLayout;
 
 import gg.drak.restored.data.Network;
 import gg.drak.restored.util.LinkedChestStorage;
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.util.PlayerHeadService;
 import org.bukkit.Material;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -35,15 +36,16 @@ public class NetworkInfoGui extends AbstractInventoryGui {
                 .orElse("...");
         renderDetails(cachedOwner);
 
-        PlayerHeadService.resolveNameAsync(network.getOwnerUuid(), null, ownerName -> {
-            if (!open.get() || inventory == null) {
-                return;
-            }
-            if (!player.isOnline() || !player.getOpenInventory().getTopInventory().equals(inventory)) {
-                return;
-            }
-            inventory.setItem(DETAILS_SLOT, buildDetailsItem(ownerName));
-        });
+        PlayerHeadService.resolveNameAsync(network.getOwnerUuid(), null, ownerName ->
+                PlatformScheduler.runForEntity(player, () -> {
+                    if (!open.get() || inventory == null) {
+                        return;
+                    }
+                    if (!player.isOnline() || !player.getOpenInventory().getTopInventory().equals(inventory)) {
+                        return;
+                    }
+                    inventory.setItem(DETAILS_SLOT, buildDetailsItem(ownerName));
+                }));
     }
 
     private void renderDetails(String ownerName) {

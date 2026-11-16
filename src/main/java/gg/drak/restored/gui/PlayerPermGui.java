@@ -6,6 +6,7 @@ import host.plas.bou.gui.GuiLayout;
 import gg.drak.restored.data.Network;
 import gg.drak.restored.data.NetworkRole;
 import gg.drak.restored.util.LegacyColors;
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.util.PlayerHeadService;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -37,24 +38,25 @@ public class PlayerPermGui extends AbstractInventoryGui {
     public void open() {
         open.set(true);
         render(targetName);
-        PlayerHeadService.resolveNameAsync(targetUuid, targetName, name -> {
-            if (!open.get() || inventory == null) {
-                return;
-            }
-            if (!player.isOnline() || !player.getOpenInventory().getTopInventory().equals(inventory)) {
-                return;
-            }
-            if (name.equals(targetName)) {
-                return;
-            }
-            targetName = name;
-            // Title is fixed at open; refresh the current-role button label instead.
-            inventory.setItem(4, GuiItems.button(
-                    Material.NAME_TAG,
-                    "#FFED6A" + name,
-                    List.of("#AAAAAA" + network.getRole(targetUuid).displayName())
-            ));
-        });
+        PlayerHeadService.resolveNameAsync(targetUuid, targetName, name ->
+                PlatformScheduler.runForEntity(player, () -> {
+                    if (!open.get() || inventory == null) {
+                        return;
+                    }
+                    if (!player.isOnline() || !player.getOpenInventory().getTopInventory().equals(inventory)) {
+                        return;
+                    }
+                    if (name.equals(targetName)) {
+                        return;
+                    }
+                    targetName = name;
+                    // Title is fixed at open; refresh the current-role button label instead.
+                    inventory.setItem(4, GuiItems.button(
+                            Material.NAME_TAG,
+                            "#FFED6A" + name,
+                            List.of("#AAAAAA" + network.getRole(targetUuid).displayName())
+                    ));
+                }));
     }
 
     private void render(String name) {

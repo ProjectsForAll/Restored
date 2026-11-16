@@ -113,7 +113,9 @@ public class NetworkHopperListener implements Listener {
             Map<String, Location> anchors = new HashMap<>();
             for (String key : network.getLinkedHopperKeys()) {
                 Location location = LinkedChestStorage.parseLocationKey(key);
-                if (location == null || location.getWorld() == null) {
+                // Unloaded hoppers are skipped anyway; queueing a region task for one would
+                // only add a task per tick for a chunk nobody is in.
+                if (!LinkedChestStorage.isChunkLoaded(location)) {
                     continue;
                 }
                 String chunkKey = location.getWorld().getName() + ':'
