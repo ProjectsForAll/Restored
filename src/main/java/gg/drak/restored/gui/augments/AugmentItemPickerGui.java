@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.augments;
 
+import gg.drak.restored.util.PlatformScheduler;
 import host.plas.bou.gui.CornerColor;
 import host.plas.bou.gui.GuiConfig;
 import host.plas.bou.gui.GuiLayout;
@@ -391,7 +392,7 @@ public class AugmentItemPickerGui extends PaginatedInventoryGui {
             event.setCancelled(true);
             String message = event.getMessage().trim();
             Player p = event.getPlayer();
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(p, () -> {
                 AugmentItemPickerGui gui = pending.gui();
                 if (!p.equals(gui.player)) {
                     return;

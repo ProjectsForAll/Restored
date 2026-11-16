@@ -1,5 +1,6 @@
 package gg.drak.restored.events;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.CompactConfiguration;
 import gg.drak.restored.data.CompactionResolver;
@@ -19,8 +20,9 @@ public final class CompactorAugmentListener implements Listener {
 
     public CompactorAugmentListener() {
         Restored.getInstance().registerListener(this);
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(),
+        // Compaction only moves items within network storage; linked chests that this thread
+        // does not own are read from their cache, so the global region is enough.
+        PlatformScheduler.runGlobalTimer(
                 () -> {
                     for (Network network : NetworkManager.getNetworks()) {
                         compact(network);

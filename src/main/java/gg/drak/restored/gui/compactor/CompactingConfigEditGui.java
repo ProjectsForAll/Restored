@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.compactor;
 
+import gg.drak.restored.util.PlatformScheduler;
 import de.rapha149.signgui.SignGUI;
 import de.rapha149.signgui.SignGUIResult;
 import gg.drak.restored.Restored;
@@ -218,10 +219,9 @@ public final class CompactingConfigEditGui extends AbstractInventoryGui {
         try {
             SignGUI.builder()
                     .setLines("", "^^^^^^^^^", "Enter quantity", "")
-                    .callHandlerSynchronously(Restored.getInstance())
                     .setHandler((p, result) -> {
                         String input = firstInput(result);
-                        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+                        PlatformScheduler.runForEntity(p, () -> {
                             CompactConfiguration current = configuration();
                             if (current != null) {
                                 try {

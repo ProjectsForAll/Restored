@@ -227,7 +227,7 @@ public final class PlayerHeadService {
         if (Bukkit.isPrimaryThread()) {
             runnable.run();
         } else {
-            Bukkit.getScheduler().runTask(plugin, runnable);
+            PlatformScheduler.runGlobal(runnable);
         }
     }
 

@@ -1,5 +1,6 @@
 package gg.drak.restored.gui;
 
+import gg.drak.restored.util.PlatformScheduler;
 import host.plas.bou.gui.CornerColor;
 import host.plas.bou.gui.GuiConfig;
 import host.plas.bou.gui.GuiLayout;
@@ -102,13 +103,13 @@ public class PlayersGui extends AbstractInventoryGui {
                 return;
             }
             // Hand off filtering + head resolves to async workers so the sync callback stays light.
-            Bukkit.getScheduler().runTaskAsynchronously(Restored.getInstance(), () -> {
+            PlatformScheduler.runAsync(() -> {
                 if (!isActive(generation)) {
                     return;
                 }
                 List<OfflinePlayer> matched = filterPlayers(offlinePlayers);
                 if (matched.isEmpty()) {
-                    Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+                    PlatformScheduler.runForEntity(player, () -> {
                         if (!isActive(generation)) {
                             return;
                         }
@@ -169,7 +170,7 @@ public class PlayersGui extends AbstractInventoryGui {
         if (!refreshQueued.compareAndSet(false, true)) {
             return;
         }
-        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+        PlatformScheduler.runForEntity(player, () -> {
             refreshQueued.set(false);
             refreshContent();
         });
@@ -325,10 +326,9 @@ public class PlayersGui extends AbstractInventoryGui {
         try {
             SignGUI.builder()
                     .setLines("", "^^^^^^^^^", "Enter name", "")
-                    .callHandlerSynchronously(Restored.getInstance())
                     .setHandler((p, result) -> {
                         String query = extractSearchQuery(result);
-                        Bukkit.getScheduler().runTask(Restored.getInstance(), () ->
+                        PlatformScheduler.runForEntity(p, () ->
                                 new PlayersGui(p, network, backAction, query).open());
                         return List.of();
                     })
@@ -396,7 +396,7 @@ public class PlayersGui extends AbstractInventoryGui {
             event.setCancelled(true);
             String message = event.getMessage().trim();
             Player p = event.getPlayer();
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(p, () -> {
                 if (message.equalsIgnoreCase("cancel")) {
                     p.sendMessage(LegacyColors.color("#FF5555Cancelled."));
                     pending.backAction().run();

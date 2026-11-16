@@ -6,6 +6,7 @@ import gg.drak.restored.data.NetworkManager;
 import gg.drak.restored.data.PocketAugmentType;
 import gg.drak.restored.data.PlayerPreferences;
 import gg.drak.restored.items.PocketLinkItem;
+import gg.drak.restored.util.PlatformScheduler;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
@@ -24,8 +25,8 @@ public class MagnetPocketAugmentListener implements Listener {
 
     public MagnetPocketAugmentListener() {
         Restored.getInstance().registerListener(this);
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(), this::tick, 1L, interval()
+        PlatformScheduler.runGlobalTimer(
+                () -> PlatformScheduler.forEachOnlinePlayer(this::tick), 1L, interval()
         );
         Restored.getInstance().logInfo("Registered MagnetPocketAugmentListener!");
     }
@@ -48,21 +49,25 @@ public class MagnetPocketAugmentListener implements Listener {
                 : Restored.getMainConfig().getMagnetInterval();
     }
 
-    private void tick() {
-        for (Player player : Restored.getInstance().getServer().getOnlinePlayers()) {
-            // A single inventory scan per player per run; this loop is the plugin's
-            // most frequent main-thread task (every magnet interval, for every player).
-            if (findActiveLink(player) == null) {
+    private void tick(Player player) {
+        // A single inventory scan per player per run; this is the plugin's most frequent
+        // tick task (every magnet interval, for every player).
+        if (findActiveLink(player) == null) {
+            return;
+        }
+        for (Entity entity : player.getNearbyEntities(10, 10, 10)) {
+            if (!(entity instanceof Item item) || item.isDead()
+                    || item.getLocation().distanceSquared(player.getLocation()) > 100) {
                 continue;
             }
-            for (Entity entity : player.getNearbyEntities(10, 10, 10)) {
-                if (!(entity instanceof Item item) || item.isDead()
-                        || item.getLocation().distanceSquared(player.getLocation()) > 100) {
-                    continue;
-                }
+            // Folia forbids the synchronous teleport; the async one is only cosmetic here
+            // because collect() consumes the item entity straight away.
+            if (PlatformScheduler.isFolia()) {
+                item.teleportAsync(player.getLocation());
+            } else {
                 item.teleport(player.getLocation());
-                collect(player, item);
             }
+            collect(player, item);
         }
     }
 

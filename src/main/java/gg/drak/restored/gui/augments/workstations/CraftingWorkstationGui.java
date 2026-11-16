@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.augments.workstations;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.AugmentType;
 import gg.drak.restored.data.Network;
@@ -176,7 +177,7 @@ public class CraftingWorkstationGui extends AbstractWorkstationGui {
 
         // Shift-click: plan off-thread from the snapshot, then mutate on the main thread.
         render(); // show "Crafting in progress…"
-        Bukkit.getScheduler().runTaskAsynchronously(Restored.getInstance(), () -> {
+        PlatformScheduler.runAsync(() -> {
             int crafts = planCraftCount(
                     maxRequested,
                     needSnapshot,
@@ -190,7 +191,7 @@ public class CraftingWorkstationGui extends AbstractWorkstationGui {
                     virtualUsed,
                     hasLinkedSpace
             );
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(player, () -> {
                 try {
                     if (!player.isOnline()) {
                         return;

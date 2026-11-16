@@ -1,5 +1,6 @@
 package gg.drak.restored.gui;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.util.LegacyColors;
 import org.bukkit.Bukkit;
@@ -50,7 +51,7 @@ public final class NetworkItemSearchPrompt {
                 String message = event.getMessage().trim();
                 String result = message.equalsIgnoreCase("cancel") ? null
                         : message.equalsIgnoreCase("clear") || message.equalsIgnoreCase("none") ? "" : message;
-                Bukkit.getScheduler().runTask(Restored.getInstance(), () -> callback.accept(result));
+                PlatformScheduler.runForEntity(event.getPlayer(), () -> callback.accept(result));
             }
         });
     }

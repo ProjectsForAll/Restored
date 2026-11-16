@@ -7,6 +7,7 @@ import gg.drak.restored.data.PocketAugmentType;
 import gg.drak.restored.data.StoredStack;
 import gg.drak.restored.integration.CustomItemBridge;
 import gg.drak.restored.items.PocketLinkItem;
+import gg.drak.restored.util.PlatformScheduler;
 import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
@@ -32,15 +33,12 @@ public class FeedingAugmentListener implements Listener {
 
     public FeedingAugmentListener() {
         Restored.getInstance().registerListener(this);
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(),
-                () -> {
-                    for (Player player : Restored.getInstance().getServer().getOnlinePlayers()) {
-                        if (player.getFoodLevel() < 20) {
-                            tryFeed(player);
-                        }
+        PlatformScheduler.runGlobalTimer(
+                () -> PlatformScheduler.forEachOnlinePlayer(player -> {
+                    if (player.getFoodLevel() < 20) {
+                        tryFeed(player);
                     }
-                },
+                }),
                 40L,
                 40L
         );
@@ -60,7 +58,7 @@ public class FeedingAugmentListener implements Listener {
         if (newLevel >= 20) {
             return;
         }
-        Restored.getInstance().getServer().getScheduler().runTask(Restored.getInstance(), () -> tryFeed(player));
+        PlatformScheduler.runForEntity(player, () -> tryFeed(player));
     }
 
     public static void tryFeed(Player player) {

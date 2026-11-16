@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.augments.workstations;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.AugmentType;
 import gg.drak.restored.data.Network;
@@ -15,7 +16,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.potion.PotionType;
-import org.bukkit.scheduler.BukkitTask;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 
 import java.util.List;
 
@@ -36,7 +37,7 @@ public class BrewingWorkstationGui extends AbstractWorkstationGui {
     private int brewProgress;
     private int remaining;
     private boolean brewing;
-    private BukkitTask task;
+    private MyScheduledTask task;
     private int blazeFuel;
 
     public BrewingWorkstationGui(Player player, Network network) {
@@ -98,7 +99,7 @@ public class BrewingWorkstationGui extends AbstractWorkstationGui {
         remaining = clickType.isShiftClick() ? 64 : 1;
         brewProgress = 0;
         brewing = true;
-        task = Bukkit.getScheduler().runTaskTimer(Restored.getInstance(), this::tickBrew, 1L, 1L);
+        task = PlatformScheduler.runForEntityTimer(player, this::tickBrew, 1L, 1L);
         render();
     }
 

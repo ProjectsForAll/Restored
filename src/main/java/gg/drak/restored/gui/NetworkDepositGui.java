@@ -1,5 +1,6 @@
 package gg.drak.restored.gui;
 
+import gg.drak.restored.util.PlatformScheduler;
 import host.plas.bou.gui.CornerColor;
 import host.plas.bou.gui.GuiLayout;
 
@@ -53,7 +54,7 @@ public class NetworkDepositGui extends AbstractInventoryGui {
         deposited = true;
         depositAll();
 
-        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+        PlatformScheduler.runForEntity(player, () -> {
             if (player.isOnline()) {
                 new NetworkItemsGui(player, network).open();
             }

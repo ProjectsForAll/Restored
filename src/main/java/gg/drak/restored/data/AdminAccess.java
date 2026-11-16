@@ -1,5 +1,6 @@
 package gg.drak.restored.data;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.database.MainOperator;
 import org.bukkit.Bukkit;
@@ -68,7 +69,7 @@ public final class AdminAccess {
             ADMIN_MODE.add(playerId);
         }
         if (Restored.getDatabase() != null) {
-            Bukkit.getScheduler().runTaskAsynchronously(Restored.getInstance(),
+            PlatformScheduler.runAsync(
                     () -> Restored.getDatabase().getPlayerPreferenceDAO().saveAdminMode(playerId, enabled));
         }
         return enabled;

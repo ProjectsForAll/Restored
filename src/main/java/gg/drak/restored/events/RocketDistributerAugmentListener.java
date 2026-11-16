@@ -1,5 +1,6 @@
 package gg.drak.restored.events;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.Network;
 import gg.drak.restored.data.NetworkManager;
@@ -25,13 +26,9 @@ public final class RocketDistributerAugmentListener implements Listener {
 
     public RocketDistributerAugmentListener() {
         Restored.getInstance().registerListener(this);
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(),
-                () -> {
-                    for (Player player : Restored.getInstance().getServer().getOnlinePlayers()) {
-                        distribute(player);
-                    }
-                },
+        PlatformScheduler.runGlobalTimer(
+                () -> PlatformScheduler.forEachOnlinePlayer(
+                        RocketDistributerAugmentListener::distribute),
                 20L,
                 Restored.getMainConfig() == null
                         ? gg.drak.restored.config.MainConfig.DEFAULT_ROCKET_INTERVAL

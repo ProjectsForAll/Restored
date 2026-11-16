@@ -2,8 +2,8 @@ package gg.drak.restored.database;
 
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.Network;
+import gg.drak.restored.util.PlatformScheduler;
 import lombok.Getter;
-import org.bukkit.scheduler.BukkitRunnable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -78,12 +78,7 @@ public class DatabaseMiddleware {
     }
 
     private void startFlushTask() {
-        new BukkitRunnable() {
-            @Override
-            public void run() {
-                flush();
-            }
-        }.runTaskTimerAsynchronously(Restored.getInstance(), flushIntervalTicks, flushIntervalTicks);
+        PlatformScheduler.runAsyncTimer(this::flush, flushIntervalTicks, flushIntervalTicks);
     }
 
     /**
@@ -202,12 +197,7 @@ public class DatabaseMiddleware {
         }
 
         if (!operationQueue.isEmpty()) {
-            new BukkitRunnable() {
-                @Override
-                public void run() {
-                    flush();
-                }
-            }.runTaskAsynchronously(Restored.getInstance());
+            PlatformScheduler.runAsync(this::flush);
         }
     }
 

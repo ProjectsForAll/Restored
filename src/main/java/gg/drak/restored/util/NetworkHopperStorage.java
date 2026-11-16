@@ -15,6 +15,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -62,7 +63,18 @@ public final class NetworkHopperStorage {
         if (network == null || network.getLinkedHopperCount() <= 0) {
             return;
         }
-        HopperInventories hoppers = resolveHopperInventories(network);
+        process(network, network.getLinkedHopperKeys());
+    }
+
+    /**
+     * Processes only the hoppers linked under {@code keys}. On Folia each region processes the
+     * keys it owns; hoppers this thread does not own are skipped.
+     */
+    public static void process(Network network, Collection<String> keys) {
+        if (network == null || keys == null || keys.isEmpty()) {
+            return;
+        }
+        HopperInventories hoppers = resolveHopperInventories(network, keys);
         if (hoppers.inputs().isEmpty() && hoppers.outputs().isEmpty()) {
             return;
         }
@@ -213,6 +225,13 @@ public final class NetworkHopperStorage {
     }
 
     private static HopperInventories resolveHopperInventories(Network network) {
+        if (network == null) {
+            return new HopperInventories(new ArrayList<>(), new ArrayList<>());
+        }
+        return resolveHopperInventories(network, network.getLinkedHopperKeys());
+    }
+
+    private static HopperInventories resolveHopperInventories(Network network, Collection<String> keys) {
         List<HopperInventory> inputs = new ArrayList<>();
         List<HopperInventory> outputs = new ArrayList<>();
         if (network == null) {
@@ -220,15 +239,15 @@ public final class NetworkHopperStorage {
         }
 
         List<String> dead = new ArrayList<>();
-        for (String key : network.getLinkedHopperKeys()) {
+        for (String key : keys) {
             Location location = LinkedChestStorage.parseLocationKey(key);
             if (location == null || location.getWorld() == null) {
                 continue;
             }
-            // Skip unloaded chunks before any block access: getBlock() would force a
-            // synchronous chunk load, and an unloaded hopper would read as absent and be
-            // unlinked by the dead-link path below.
-            if (!LinkedChestStorage.isChunkLoaded(location)) {
+            // Skip unloaded or foreign-region chunks before any block access: getBlock() would
+            // force a synchronous chunk load (or throw on Folia), and an unreadable hopper would
+            // read as absent and be unlinked by the dead-link path below.
+            if (!LinkedChestStorage.canTouch(location)) {
                 continue;
             }
             Block block = location.getBlock();

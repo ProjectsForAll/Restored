@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.augments.workstations;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.data.AugmentType;
 import gg.drak.restored.data.Network;
@@ -13,7 +14,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitTask;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class FurnaceWorkstationGui extends AbstractWorkstationGui {
     private int cookTimeNeeded;
     private int remainingCrafts;
     private ItemStack pendingResult;
-    private BukkitTask cookTask;
+    private MyScheduledTask cookTask;
     private boolean cooking;
 
     public FurnaceWorkstationGui(Player player, Network network, AugmentType type) {
@@ -125,7 +126,7 @@ public class FurnaceWorkstationGui extends AbstractWorkstationGui {
         cookProgress = 0;
         pendingResult = match.result();
         cooking = true;
-        cookTask = Bukkit.getScheduler().runTaskTimer(Restored.getInstance(), this::tickCook, 1L, 1L);
+        cookTask = PlatformScheduler.runForEntityTimer(player, this::tickCook, 1L, 1L);
         render();
     }
 

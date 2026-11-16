@@ -20,7 +20,8 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemHeldEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.scheduler.BukkitTask;
+import gg.drak.restored.util.PlatformScheduler;
+import host.plas.bou.libs.usched.scheduling.tasks.MyScheduledTask;
 
 import java.util.List;
 import java.util.Map;
@@ -36,16 +37,15 @@ public class QuiverAugmentListener implements Listener {
     public QuiverAugmentListener() {
         Restored.getInstance().registerListener(this);
         Restored.getInstance().logInfo("Registered QuiverAugmentListener!");
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(), this::maintainPreparedArrows, 1L, 1L
+        PlatformScheduler.runGlobalTimer(
+                () -> PlatformScheduler.forEachOnlinePlayer(this::maintainPreparedArrow), 1L, 1L
         );
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void onItemHeld(PlayerItemHeldEvent event) {
-        Restored.getInstance().getServer().getScheduler().runTask(
-                Restored.getInstance(), () -> maintainPreparedArrow(event.getPlayer())
-        );
+        Player player = event.getPlayer();
+        PlatformScheduler.runForEntity(player, () -> maintainPreparedArrow(player));
     }
 
     // RIGHT_CLICK_AIR is commonly pre-cancelled by Bukkit's vanilla interaction
@@ -106,12 +106,6 @@ public class QuiverAugmentListener implements Listener {
         beginPending(player, selection.network(), arrow);
     }
 
-    private void maintainPreparedArrows() {
-        for (Player player : Restored.getInstance().getServer().getOnlinePlayers()) {
-            maintainPreparedArrow(player);
-        }
-    }
-
     private void maintainPreparedArrow(Player player) {
         UUID playerId = player.getUniqueId();
         PreparedArrow preparedArrow = prepared.get(playerId);
@@ -162,9 +156,9 @@ public class QuiverAugmentListener implements Listener {
     private void beginPending(Player player, Network network, ItemStack arrow) {
         PendingShot shot = new PendingShot(network, arrow);
         pending.put(player.getUniqueId(), shot);
-        shot.task = Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(), () -> checkForRelease(player, shot), 2L, 1L
-        );
+        // The retired callback sees the player offline and returns the pending arrow.
+        Runnable check = () -> checkForRelease(player, shot);
+        shot.task = PlatformScheduler.runForEntityTimer(player, check, check, 2L, 1L);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = false)
@@ -209,9 +203,7 @@ public class QuiverAugmentListener implements Listener {
         if (fired) {
             // EntityShootBowEvent fires while vanilla is still finishing the shot. Wait
             // one tick before cleaning up so vanilla can consume the temporary arrow.
-            Restored.getInstance().getServer().getScheduler().runTask(
-                    Restored.getInstance(), () -> removeOne(player, shot.arrow())
-            );
+            PlatformScheduler.runForEntity(player, () -> removeOne(player, shot.arrow()));
             return;
         }
 
@@ -424,7 +416,7 @@ public class QuiverAugmentListener implements Listener {
         private final Network network;
         private final ItemStack arrow;
         private int graceTicks = 3;
-        private BukkitTask task;
+        private MyScheduledTask task;
 
         private PendingShot(Network network, ItemStack arrow) {
             this.network = network;

@@ -1,5 +1,6 @@
 package gg.drak.restored.gui;
 
+import gg.drak.restored.util.PlatformScheduler;
 import gg.drak.restored.Restored;
 import gg.drak.restored.gui.pocket.PocketLinkGuiBound;
 import gg.drak.restored.items.PocketLinkItem;
@@ -108,7 +109,7 @@ public class GuiListener implements Listener {
         if (!gg.drak.restored.data.AdminAccess.hasSessionGrants(playerId)) {
             return;
         }
-        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+        PlatformScheduler.runForEntity(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
@@ -134,7 +135,7 @@ public class GuiListener implements Listener {
         gui.handleClose(event);
         endAdminSessionIfLeaving(player);
         if (gui instanceof PocketLinkGuiBound bound) {
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(player, () -> {
                 if (!player.isOnline()) {
                     PocketLinkItem.clearGuiOpenIf(player, bound.getPocketLinkId());
                     return;

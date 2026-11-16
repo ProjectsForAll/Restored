@@ -8,8 +8,11 @@ import gg.drak.restored.gui.NetworkHopperConfigGui;
 import gg.drak.restored.items.ChestLinkingToolItem;
 import gg.drak.restored.util.LegacyColors;
 import gg.drak.restored.util.NetworkBlockTags;
+import gg.drak.restored.util.LinkedChestStorage;
 import gg.drak.restored.util.NetworkHopperStorage;
+import gg.drak.restored.util.PlatformScheduler;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 import org.bukkit.Chunk;
@@ -23,14 +26,17 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class NetworkHopperListener implements Listener {
 
     public NetworkHopperListener() {
         Restored.getInstance().registerListener(this);
-        Restored.getInstance().getServer().getScheduler().runTaskTimer(
-                Restored.getInstance(),
+        PlatformScheduler.runGlobalTimer(
                 this::tick,
                 1L,
                 Restored.getMainConfig() == null
@@ -39,10 +45,7 @@ public class NetworkHopperListener implements Listener {
         );
         // A previous version could remove output links while resolving input
         // hoppers. Recover any still-tagged hoppers that are already loaded.
-        Restored.getInstance().getServer().getScheduler().runTask(
-                Restored.getInstance(),
-                this::restoreLoadedHoppers
-        );
+        PlatformScheduler.runGlobal(this::restoreLoadedHoppers);
         Restored.getInstance().logInfo("Registered NetworkHopperListener!");
     }
 
@@ -100,14 +103,41 @@ public class NetworkHopperListener implements Listener {
             if (network.getLinkedHopperCount() <= 0) {
                 continue;
             }
-            NetworkHopperStorage.process(network);
+            if (!PlatformScheduler.isFolia()) {
+                NetworkHopperStorage.process(network);
+                continue;
+            }
+            // Folia: a hopper may only be touched by the region that owns its chunk, so hand
+            // each chunk's hoppers to that chunk's region.
+            Map<String, List<String>> keysByChunk = new HashMap<>();
+            Map<String, Location> anchors = new HashMap<>();
+            for (String key : network.getLinkedHopperKeys()) {
+                Location location = LinkedChestStorage.parseLocationKey(key);
+                if (location == null || location.getWorld() == null) {
+                    continue;
+                }
+                String chunkKey = location.getWorld().getName() + ':'
+                        + (location.getBlockX() >> 4) + ':' + (location.getBlockZ() >> 4);
+                keysByChunk.computeIfAbsent(chunkKey, k -> new ArrayList<>()).add(key);
+                anchors.putIfAbsent(chunkKey, location);
+            }
+            for (Map.Entry<String, List<String>> entry : keysByChunk.entrySet()) {
+                List<String> keys = entry.getValue();
+                PlatformScheduler.runAtLocation(anchors.get(entry.getKey()),
+                        () -> NetworkHopperStorage.process(network, keys));
+            }
         }
     }
 
     private void restoreLoadedHoppers() {
         for (org.bukkit.World world : Bukkit.getWorlds()) {
             for (Chunk chunk : world.getLoadedChunks()) {
-                restoreHoppers(chunk);
+                if (PlatformScheduler.isFolia()) {
+                    Location anchor = new Location(world, chunk.getX() << 4, 0, chunk.getZ() << 4);
+                    PlatformScheduler.runAtLocation(anchor, () -> restoreHoppers(chunk));
+                } else {
+                    restoreHoppers(chunk);
+                }
             }
         }
     }

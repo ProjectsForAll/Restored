@@ -1,5 +1,6 @@
 package gg.drak.restored.gui;
 
+import gg.drak.restored.util.PlatformScheduler;
 import host.plas.bou.gui.CornerColor;
 import host.plas.bou.gui.GuiConfig;
 import host.plas.bou.gui.GuiLayout;
@@ -591,7 +592,7 @@ public class NetworkItemsGui extends PaginatedInventoryGui {
             event.setCancelled(true);
             String message = event.getMessage().trim();
             Player p = event.getPlayer();
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(p, () -> {
                 NetworkItemsGui gui = pending.gui();
                 if (!p.equals(gui.player)) {
                     return;
@@ -622,7 +623,7 @@ public class NetworkItemsGui extends PaginatedInventoryGui {
     @Override
     public void handleClose(org.bukkit.event.inventory.InventoryCloseEvent event) {
         java.util.UUID playerId = player.getUniqueId();
-        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+        PlatformScheduler.runForEntity(player, () -> {
             if (!player.isOnline()) {
                 LinkedChestStorage.releaseLease(playerId);
                 return;

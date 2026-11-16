@@ -1,5 +1,6 @@
 package gg.drak.restored.gui.pocket;
 
+import gg.drak.restored.util.PlatformScheduler;
 import de.rapha149.signgui.SignGUI;
 import de.rapha149.signgui.SignGUIResult;
 import gg.drak.restored.Restored;
@@ -268,10 +269,9 @@ public final class RocketDistributerAugmentGui extends AbstractInventoryGui impl
         try {
             SignGUI.builder()
                     .setLines("", "^^^^^^^^^", "Enter amount", "")
-                    .callHandlerSynchronously(Restored.getInstance())
                     .setHandler((p, result) -> {
                         String input = firstInput(result);
-                        Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+                        PlatformScheduler.runForEntity(p, () -> {
                             ItemStack link = linkItem();
                             if (link != null) {
                                 try {
@@ -324,7 +324,7 @@ public final class RocketDistributerAugmentGui extends AbstractInventoryGui impl
             }
             event.setCancelled(true);
             String message = event.getMessage().trim();
-            Bukkit.getScheduler().runTask(Restored.getInstance(), () -> {
+            PlatformScheduler.runForEntity(event.getPlayer(), () -> {
                 if (!message.equalsIgnoreCase("cancel")) {
                     ItemStack link = PocketLinkItem.findInInventory(event.getPlayer(), linkId);
                     try {

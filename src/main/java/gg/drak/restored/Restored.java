@@ -138,8 +138,11 @@ public final class Restored extends BetterPlugin {
     public void onBaseDisable() {
         RestoredItemRegistry.unregisterFromItemFactory();
         // Snapshot dirty networks on the shutdown thread, then block until DB writes finish.
-        NetworkManager.saveAllDirty();
-        getDatabase().getMiddleware().flush();
+        // The database is null when enabling failed before it was created.
+        if (getDatabase() != null) {
+            NetworkManager.saveAllDirty();
+            getDatabase().getMiddleware().flush();
+        }
         ChunkTickets.releaseAll();
         LinkedChestCache.clear();
     }
