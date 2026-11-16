@@ -5,7 +5,7 @@
 > The master copy of the global rules these instructions build on lives at
 > `{USER HOME}/.claude/CLAUDE.md` (e.g. `C:\Users\<user>\.claude\CLAUDE.md`).
 > Read it as well; rules there apply unless this file overrides them.
-# CLAUDE.md
+# AGENTS.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
