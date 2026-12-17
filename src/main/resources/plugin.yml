@@ -6,7 +6,7 @@ authors:
   - Drak
 
 api-version: 1.13
-folia-supported: true
+#folia-supported: true
 
 depend:
   - BukkitOfUtils
