@@ -1,7 +1,11 @@
 package gg.drak.restored.util;
 
 import gg.drak.restored.Restored;
+import gg.drak.thebase.objects.AtomicString;
+import host.plas.bou.scheduling.TaskManager;
+import host.plas.bou.utils.ClassHelper;
 import host.plas.bou.utils.PluginUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.block.Block;
 import org.bukkit.block.TileState;
 import org.bukkit.persistence.PersistentDataType;
@@ -78,41 +82,45 @@ public final class NetworkBlockTags {
     }
 
     private static void setUuidTag(Block block, String key, UUID networkId) {
-        if (!(block.getState() instanceof TileState tile)) {
-            return;
-        }
-        tile.getPersistentDataContainer().set(
-                PluginUtils.getPluginKey(Restored.getInstance(), key),
-                PersistentDataType.STRING,
-                networkId.toString()
-        );
-        tile.update(true, false);
+        TaskManager.runTask(block.getChunk(), () -> {
+            if (!(block.getState() instanceof TileState tile)) {
+                return;
+            }
+            tile.getPersistentDataContainer().set(
+                    PluginUtils.getPluginKey(Restored.getInstance(), key),
+                    PersistentDataType.STRING,
+                    networkId.toString()
+            );
+            tile.update(true, false);
+        });
     }
 
     private static void setStringTag(Block block, String key, String value) {
-        if (!(block.getState() instanceof TileState tile) || value == null) {
-            return;
-        }
-        tile.getPersistentDataContainer().set(
-                PluginUtils.getPluginKey(Restored.getInstance(), key),
-                PersistentDataType.STRING,
-                value
-        );
-        tile.update(true, false);
+        TaskManager.runTask(block.getChunk(), () -> {
+            if (!(block.getState() instanceof TileState tile) || value == null) {
+                return;
+            }
+            tile.getPersistentDataContainer().set(
+                    PluginUtils.getPluginKey(Restored.getInstance(), key),
+                    PersistentDataType.STRING,
+                    value
+            );
+            tile.update(true, false);
+        });
     }
 
     private static Optional<UUID> getUuidTag(Block block, String key) {
         if (!(block.getState() instanceof TileState tile)) {
             return Optional.empty();
         }
-        String value = tile.getPersistentDataContainer().get(
+        String v = tile.getPersistentDataContainer().get(
                 PluginUtils.getPluginKey(Restored.getInstance(), key),
                 PersistentDataType.STRING
         );
-        if (value == null) {
+        if (v == null) {
             return Optional.empty();
         }
-        return UuidUtils.parse(value);
+        return UuidUtils.parse(v);
     }
 
     private static Optional<String> getStringTag(Block block, String key) {
@@ -126,10 +134,12 @@ public final class NetworkBlockTags {
     }
 
     private static void clearTag(Block block, String key) {
-        if (!(block.getState() instanceof TileState tile)) {
-            return;
-        }
-        tile.getPersistentDataContainer().remove(PluginUtils.getPluginKey(Restored.getInstance(), key));
-        tile.update(true, false);
+        TaskManager.runTask(block.getChunk(), () -> {
+            if (!(block.getState() instanceof TileState tile)) {
+                return;
+            }
+            tile.getPersistentDataContainer().remove(PluginUtils.getPluginKey(Restored.getInstance(), key));
+            tile.update(true, false);
+        });
     }
 }
