@@ -28,6 +28,8 @@ import gg.drak.restored.gui.GuiListener;
 import gg.drak.restored.util.ChunkTickets;
 import gg.drak.restored.util.LinkedChestCache;
 import gg.drak.restored.gui.NetworkBrowserPrefs;
+import gg.drak.restored.integration.NexoPack;
+import gg.drak.restored.items.ItemModels;
 import gg.drak.restored.items.RestoredItemRegistry;
 import gg.drak.restored.recipes.RecipeRegistrar;
 import gg.drak.restored.timers.NetworkSaveTimer;
@@ -100,6 +102,8 @@ public final class Restored extends BetterPlugin {
         setMainConfig(new MainConfig());
         // Read before networks load: loading their links is what pins the chunks.
         LinkedChestCache.setKeepChunksLoaded(getMainConfig().isLinkedChestKeepChunksLoaded());
+        // Item models are part of item identity, so they are settled before networks and recipes load.
+        ItemModels.setEnabled(getMainConfig().isNexoItemModels() && NexoPack.install());
         setDatabaseConfig(new DatabaseConfig());
         setRecipesConfig(new RecipesConfig());
         NetworkBrowserPrefs.init();

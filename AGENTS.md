@@ -55,6 +55,18 @@ No tests exist in this project. There is no CI/CD pipeline.
 - **DAO pattern:** `NetworkDAO`, `NetworkItemDAO`, `NetworkPermissionDAO`, `NetworkOpenStatsDAO`
 - **Item persistence:** `PersistedItemCodec` + BukkitOfUtils `ItemData.serialize/deserialize`
 
+### Item Models (Nexo)
+
+- `src/main/nexo-pack/` is a resource pack with textures from Refined Storage 2 (MIT, licence
+  included). Gradle zips it into the jar as `nexo/Restored.zip`; `NexoPack` copies it to
+  `plugins/Nexo/pack/external_packs/` on enable, and Nexo merges it into the pack it serves.
+- `ItemModels` sets `item_model` to `restored:<type tag>`. A new item type needs
+  `assets/restored/items/<type tag>.json` (`NexoPackTest` checks this).
+- The model is part of item identity, so `ItemModels.apply` also runs on existing items:
+  `ItemLoreGuardListener` (inventories) and `PersistedItemCodec` (stored payloads).
+- Off without Nexo or with `nexo-item-models: false`; items then keep their vanilla look.
+- A model may not mix textures from `item/` and `block/` (separate atlases); use a composite.
+
 ### Event Flow
 
 `MainListener` handles chest place/break/interact. `GuiListener` delegates clicks/drags to `AbstractInventoryGui` implementations.

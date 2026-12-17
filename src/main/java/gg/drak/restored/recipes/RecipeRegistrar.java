@@ -1,6 +1,7 @@
 package gg.drak.restored.recipes;
 
 import gg.drak.restored.Restored;
+import gg.drak.restored.items.ItemModels;
 import host.plas.bou.utils.PluginUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Keyed;
@@ -262,6 +263,7 @@ public final class RecipeRegistrar {
 
     private static String fingerprint(ConfiguredRecipe recipe) {
         return String.valueOf(Objects.hash(
+                ItemModels.isEnabled(),
                 recipe.isEnabled(),
                 recipe.getId(),
                 recipe.getType(),

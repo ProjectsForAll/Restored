@@ -109,6 +109,7 @@ public final class RestoredItems {
         ItemStack item = ItemUtils.make(material, LegacyColors.color(name), coloredLore);
         ItemUtils.setTag(item, Restored.getInstance(), TAG_TYPE, type);
         storeCanonicalLore(item, coloredLore);
+        ItemModels.apply(item);
         return item;
     }
 
@@ -157,12 +158,18 @@ public final class RestoredItems {
         return true;
     }
 
+    /** Restores plugin lore and the item model on a Restored item; ignores anything else. */
+    public static void protect(ItemStack stack) {
+        restoreLoreIfTampered(stack);
+        ItemModels.apply(stack);
+    }
+
     public static void protectInventory(Iterable<ItemStack> items) {
         if (items == null) {
             return;
         }
         for (ItemStack stack : items) {
-            restoreLoreIfTampered(stack);
+            protect(stack);
         }
     }
 

@@ -3,6 +3,7 @@ package gg.drak.restored.serialization;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import gg.drak.restored.Restored;
+import gg.drak.restored.items.ItemModels;
 import host.plas.bou.gui.items.ItemData;
 import org.bukkit.Material;
 import org.bukkit.configuration.serialization.ConfigurationSerialization;
@@ -96,8 +97,19 @@ public final class PersistedItemCodec {
      * item that references registry entries (datapack jukebox songs, enchantments, ...) which
      * are not currently loaded. Callers holding stored data must keep the original payload in
      * that case rather than persist a substitute.
+     * <p>
+     * Restored items come back with the current item model, so stored copies share an identity
+     * with the ones players hold.
      */
     public static ItemStack tryDeserializePayload(String itemDataStr) {
+        ItemStack stack = decodePayload(itemDataStr);
+        if (stack != null) {
+            ItemModels.apply(stack);
+        }
+        return stack;
+    }
+
+    private static ItemStack decodePayload(String itemDataStr) {
         if (itemDataStr == null || itemDataStr.isBlank() || "{}".equals(itemDataStr.trim())) {
             return null;
         }

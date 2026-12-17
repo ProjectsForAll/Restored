@@ -9,6 +9,9 @@ public class MainConfig extends SimpleConfiguration {
     public static final String LINKED_CHEST_KEEP_LOADED_PATH = "linked-chest-keep-chunks-loaded";
     public static final boolean DEFAULT_LINKED_CHEST_KEEP_LOADED = true;
 
+    public static final String NEXO_ITEM_MODELS_PATH = "nexo-item-models";
+    public static final boolean DEFAULT_NEXO_ITEM_MODELS = true;
+
     public static final String MAGNET_INTERVAL_PATH = "tick-intervals.magnet";
     public static final int DEFAULT_MAGNET_INTERVAL = 5;
     public static final String HOPPER_INTERVAL_PATH = "tick-intervals.hoppers";
@@ -26,6 +29,7 @@ public class MainConfig extends SimpleConfiguration {
     public void init() {
         getLinkedChestMaxDistance();
         isLinkedChestKeepChunksLoaded();
+        isNexoItemModels();
         getMagnetInterval();
         getHopperInterval();
         getCompactorInterval();
@@ -68,6 +72,15 @@ public class MainConfig extends SimpleConfiguration {
     public boolean isLinkedChestKeepChunksLoaded() {
         reloadResource();
         return getOrSetDefault(LINKED_CHEST_KEEP_LOADED_PATH, DEFAULT_LINKED_CHEST_KEEP_LOADED);
+    }
+
+    /**
+     * Whether Restored items use the bundled item models when Nexo is installed to serve them.
+     * Read at startup.
+     */
+    public boolean isNexoItemModels() {
+        reloadResource();
+        return getOrSetDefault(NEXO_ITEM_MODELS_PATH, DEFAULT_NEXO_ITEM_MODELS);
     }
 
     /**

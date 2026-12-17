@@ -72,7 +72,21 @@ tasks.test {
     useJUnitPlatform()
 }
 
+// Zipped for Nexo's external_packs folder. Byte-identical output for identical input, because the
+// plugin compares the bytes to decide whether the installed copy is current.
+def nexoPack = tasks.register('nexoPack', Zip) {
+    from 'src/main/nexo-pack'
+    archiveFileName = 'Restored.zip'
+    destinationDirectory = layout.buildDirectory.dir('nexo-pack')
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
 processResources {
+    from(nexoPack) {
+        into 'nexo'
+    }
+
     // Debugging: Print values
     doFirst {
         println "Version: ${project.version}, Name: ${project.name}, Main: ${project.ext.pluginMain}"

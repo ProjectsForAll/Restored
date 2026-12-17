@@ -15,7 +15,8 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Reverts lore changes made by other plugins on Restored custom items.
+ * Reverts lore changes made by other plugins on Restored custom items, and keeps their item
+ * model current.
  */
 public class ItemLoreGuardListener implements Listener {
 
@@ -39,31 +40,31 @@ public class ItemLoreGuardListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryClick(InventoryClickEvent event) {
-        RestoredItems.restoreLoreIfTampered(event.getCurrentItem());
-        RestoredItems.restoreLoreIfTampered(event.getCursor());
+        RestoredItems.protect(event.getCurrentItem());
+        RestoredItems.protect(event.getCursor());
         if (event.getWhoClicked() instanceof Player player) {
-            RestoredItems.restoreLoreIfTampered(player.getInventory().getItemInMainHand());
-            RestoredItems.restoreLoreIfTampered(player.getInventory().getItemInOffHand());
+            RestoredItems.protect(player.getInventory().getItemInMainHand());
+            RestoredItems.protect(player.getInventory().getItemInOffHand());
         }
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onInventoryDrag(InventoryDragEvent event) {
         for (ItemStack stack : event.getNewItems().values()) {
-            RestoredItems.restoreLoreIfTampered(stack);
+            RestoredItems.protect(stack);
         }
-        RestoredItems.restoreLoreIfTampered(event.getCursor());
-        RestoredItems.restoreLoreIfTampered(event.getOldCursor());
+        RestoredItems.protect(event.getCursor());
+        RestoredItems.protect(event.getOldCursor());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onItemHeld(PlayerItemHeldEvent event) {
         ItemStack stack = event.getPlayer().getInventory().getItem(event.getNewSlot());
-        RestoredItems.restoreLoreIfTampered(stack);
+        RestoredItems.protect(stack);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        RestoredItems.restoreLoreIfTampered(event.getItem().getItemStack());
+        RestoredItems.protect(event.getItem().getItemStack());
     }
 }

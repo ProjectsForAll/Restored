@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "restored:item/pocket_augment"
+      },
+      {
+        "type": "minecraft:model",
+        "model": "restored:item/icon/pocket_augment_feeding"
+      }
+    ]
+  }
+}
