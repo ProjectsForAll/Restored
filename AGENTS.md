@@ -82,3 +82,8 @@ No tests exist in this project. There is no CI/CD pipeline.
 - **Folia API** (`dev.folia:folia-api:1.21.5-R0.1-SNAPSHOT`) — Folia-compatible scheduling (compileOnly)
 - **PlaceholderAPI** (`me.clip:placeholderapi:2.11.7`) — optional integration (compileOnly)
 - **Soft depends:** Nexo, ItemsAdder, MythicMobs, MythicItems — via `CustomItemBridge`
+
+## Commits
+
+- **Co-author trailer check:** done 2026-12-16; no Claude co-author trailers
+  remain in past commits. Skip this check.
